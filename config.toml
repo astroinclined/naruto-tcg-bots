@@ -1,0 +1,68 @@
+# Settings for the Naruto TCG Canada news bot and product tracker.
+# Moderators can edit this file on GitHub (pencil icon) and commit.
+# Changes take effect on the next run, within 15 minutes.
+
+[news]
+# Official NARUTO CARD GAME news list (English).
+official_list_url = "https://www.naruto-cardgame.com/en/news/article-list.php"
+official_base_url = "https://www.naruto-cardgame.com"
+# Official YouTube channel @NARUTO_TCG_EN.
+youtube_channel_id = "UCZVYjENKJSXMke-dYUxCLvw"
+
+[products]
+# Searches run on every store's website. Each one returns up to 10 products.
+queries = ["naruto", "naruto card game", "naruto booster", "naruto starter deck"]
+
+# A product title must contain every word here.
+must_include = ["naruto"]
+
+# ...and then either come from one of these vendors...
+trusted_vendors = ["bandai"]
+# ...or have one of these in its title.
+game_words = ["card game", "tcg", "booster", "starter deck", "start deck", "prerelease", "pre-release"]
+
+# Anything with one of these in its title, vendor or type is skipped.
+# This keeps out Kayou's Naruto cards, board games and toys.
+exclude = [
+  "kayou", "smriti", "boruto card game",
+  "monopoly", "board game", "deck-building", "deck building", "ninja arena",
+  "nanoblock", "funko", "plush", "figure", "keychain",
+]
+
+# Only post a price drop if it is at least this many percent.
+min_price_drop_percent = 1
+
+# Canadian store websites to check. Each must run on Shopify; most game stores do.
+# To add one, copy a block and change the name and domain.
+# If a store makes a Naruto collection page, add its handle as
+# collection = "naruto-card-game" to also watch everything in it.
+
+[[stores]]
+name = "Screen Free Games"
+domain = "screenfreegames.com"
+
+[[stores]]
+name = "Tap's Games"
+domain = "tapsgames.com"
+
+[[stores]]
+name = "203 Collectibles"
+domain = "203collectibles.com"
+
+[[stores]]
+name = "Common Box Games"
+domain = "commonboxgames.com"
+
+[[stores]]
+name = "Face to Face Games"
+domain = "facetofacegames.com"
+
+[[stores]]
+name = "Boardgame Bliss"
+domain = "boardgamebliss.com"
+
+[limits]
+# At most this many posts per channel per run. Extra ones wait for the next run.
+max_posts_per_run = 8
+# A run is marked failed (and GitHub emails you) once a source has failed this many runs in a row.
+alert_after_failures = 8
