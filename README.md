@@ -40,6 +40,8 @@ GitHub keeps secrets encrypted and hides them in logs. The bots never print them
 2. Click **News and product alerts → Run workflow**, tick **Post a 'connected' message to both channels**, and run it.
 3. Within a minute, both channels should show a "Connected" message. From then on it runs every 15 minutes by itself.
 
+The first run posts nothing, so #game-news starts empty. To fill it, run the workflow again with **Also post the latest articles and videos again** set to a number, such as 5. That posts the 5 latest articles and the 5 latest videos once, without pinging anyone.
+
 ## Changing what it watches
 
 Everything is in [`config.toml`](config.toml). Edit it on GitHub with the pencil icon.

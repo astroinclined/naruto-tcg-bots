@@ -2,15 +2,20 @@ name: News and product alerts
 
 on:
   schedule:
-    # Every 15 minutes. GitHub may start scheduled runs a few minutes late.
-    # On a private repository, use "*/30 * * * *" to stay inside the free minutes.
-    - cron: "*/15 * * * *"
+    # Every 15 minutes, away from the top of the hour, when GitHub skips or delays the most runs.
+    # GitHub may still start scheduled runs late.
+    # On a private repository, use "7,37 * * * *" to stay inside the free minutes.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       test_post:
         description: "Post a 'connected' message to both channels"
         type: boolean
         default: false
+      catch_up:
+        description: "Also post the latest articles and videos again, this many of each (0 to 10, no ping)"
+        type: number
+        default: 0
 
 permissions:
   contents: write
@@ -37,6 +42,7 @@ jobs:
           NEWS_ROLE_ID: ${{ vars.NEWS_ROLE_ID }}
           PRODUCT_ROLE_ID: ${{ vars.PRODUCT_ROLE_ID }}
           TEST_POST: ${{ inputs.test_post }}
+          CATCH_UP: ${{ inputs.catch_up }}
         run: python bots/run.py
 
       - name: Save what the bots have seen

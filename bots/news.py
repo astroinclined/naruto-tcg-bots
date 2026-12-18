@@ -57,7 +57,7 @@ def youtube_items(cfg):
     return items  # newest first
 
 
-def official_message(poster, item):
+def official_message(poster, item, lead="New on the official NARUTO CARD GAME site"):
     embed = {
         "title": item["title"][:256],
         "url": item["url"],
@@ -67,18 +67,52 @@ def official_message(poster, item):
     }
     if item.get("image"):
         embed["image"] = {"url": item["image"]}
-    return poster.ping() + "New on the official NARUTO CARD GAME site", [embed]
+    return poster.ping() + lead, [embed]
 
 
-def youtube_message(poster, item):
+def youtube_message(poster, item, lead="New video on the official channel"):
     # A bare YouTube link makes Discord show the video player.
-    return f"{poster.ping()}New video on the official channel: **{item['title']}**\n{item['url']}", None
+    return f"{poster.ping()}{lead}: **{item['title']}**\n{item['url']}", None
 
 
 SOURCES = {
     "news/official site": (official_items, official_message),
     "news/youtube": (youtube_items, youtube_message),
 }
+# Wording for catch-up posts, which aren't new.
+CATCH_UP_LEADS = {
+    "news/official site": "From the official NARUTO CARD GAME site",
+    "news/youtube": "From the official channel",
+}
+
+
+def catch_up(cfg, poster, count):
+    """Posts the latest `count` items from each source, oldest first, even if already seen.
+
+    For filling an empty channel by hand. Give it a poster with no role, so nobody is pinged.
+    Returns {source: error} for sources that failed.
+    """
+    state = load_state("news", {})
+    errors = {}
+    for name, (fetch, build) in SOURCES.items():
+        try:
+            items = fetch(cfg)
+        except Exception as err:
+            errors[name] = str(err)
+            continue
+        seen = state.setdefault(name, [i["id"] for i in items])
+        posted = 0
+        for item in reversed(items[:count]):
+            content, embeds = build(poster, item, CATCH_UP_LEADS[name])
+            if not poster.send(content, embeds):
+                break
+            posted += 1
+            if item["id"] not in seen:  # so the regular check doesn't post it again
+                seen.append(item["id"])
+        state[name] = seen[-KEEP_IDS:]
+        print(f"{name}: caught up with the latest {posted}")
+    save_state("news", state)
+    return errors
 
 
 def run(cfg, poster, max_posts):

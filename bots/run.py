@@ -4,6 +4,7 @@ Environment:
   NEWS_WEBHOOK_URL, PRODUCT_WEBHOOK_URL  Discord webhook links (GitHub secrets)
   NEWS_ROLE_ID, PRODUCT_ROLE_ID          optional role to ping (GitHub variables)
   TEST_POST=true                         post a "connected" message to each channel
+  CATCH_UP=N                             first post the latest N articles and N videos again, without a ping
   DRY_RUN=1                              print posts instead of sending them
 """
 import os
@@ -36,6 +37,10 @@ def main():
     errors, checked = {}, []
     # A bot without its webhook is skipped, so nothing is marked as seen before it can post.
     if news_poster.ready:
+        catch_up = _count(os.environ.get("CATCH_UP"), most=10)
+        if catch_up:
+            quiet = Poster("NEWS_WEBHOOK_URL", "Naruto TCG News")  # no role, so no ping
+            errors.update(news.catch_up(cfg["news"], quiet, catch_up))
         errors.update(news.run(cfg["news"], news_poster, limit))
         checked += news.sources()
     else:
@@ -68,6 +73,13 @@ def main():
         for source, count in broken.items():
             print(f"  {source}: {count} runs")
         sys.exit(1)
+
+
+def _count(value, most):
+    try:
+        return max(0, min(int(float(value or 0)), most))
+    except ValueError:
+        return 0
 
 
 if __name__ == "__main__":
